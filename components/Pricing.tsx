@@ -1,12 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Section } from './Section';
 import { Button } from './Button';
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { Package } from '../types';
 
+const STORE_API_BASE = 'https://curandera.pl/api/catalog/products';
+
+function formatPlnFromGrosze(amount: number): string {
+  if (amount % 100 === 0) {
+    return `${amount / 100} zł`;
+  }
+
+  return `${(amount / 100).toFixed(2).replace('.', ',')} zł`;
+}
+
 const packages: Package[] = [
   {
     id: 'basic',
+    slug: 'irydologia-pakiet-1',
     title: 'pakiet I',
     price: '199 zł',
     shortDescription: 'Podstawowa, kompleksowa analiza tęczówki oka, pozwalająca lepiej zrozumieć kondycję organizmu oraz jego indywidualne predyspozycje.',
@@ -23,6 +34,7 @@ const packages: Package[] = [
   },
   {
     id: 'extended',
+    slug: 'irydologia-pakiet-2',
     title: 'pakiet II',
     price: '299 zł',
     shortDescription: 'Kompleksowa analiza irydologiczna z indywidualnymi zaleceniami i planem suplementacji dopasowanym do Twoich potrzeb.',
@@ -42,6 +54,70 @@ const packages: Package[] = [
 
 export const Pricing: React.FC = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [livePrices, setLivePrices] = useState<Record<string, { current: string; regular?: string | null }>>({});
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchLivePrices() {
+      const results = await Promise.allSettled(
+        packages.map(async (pkg) => {
+          const response = await fetch(`${STORE_API_BASE}/${encodeURIComponent(pkg.slug)}`, {
+            signal: controller.signal,
+            cache: 'no-store',
+            headers: {
+              Accept: 'application/json',
+            },
+          });
+
+          if (!response.ok) {
+            return null;
+          }
+
+          const json = await response.json();
+          const data = json?.data;
+          const currentAmount = Number(data?.current_price_amount ?? data?.regular_price_amount ?? 0);
+          const regularAmount = Number(data?.regular_price_amount ?? currentAmount);
+
+          if (!Number.isFinite(currentAmount) || currentAmount <= 0) {
+            return null;
+          }
+
+          return {
+            slug: pkg.slug,
+            current: formatPlnFromGrosze(currentAmount),
+            regular: Number.isFinite(regularAmount) && regularAmount > currentAmount
+              ? formatPlnFromGrosze(regularAmount)
+              : null,
+          };
+        })
+      );
+
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      const nextPrices: Record<string, { current: string; regular?: string | null }> = {};
+      for (const result of results) {
+        if (result.status === 'fulfilled' && result.value) {
+          nextPrices[result.value.slug] = {
+            current: result.value.current,
+            regular: result.value.regular,
+          };
+        }
+      }
+
+      if (Object.keys(nextPrices).length > 0) {
+        setLivePrices(nextPrices);
+      }
+    }
+
+    fetchLivePrices();
+
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   const toggleExpand = (id: string) => {
     setExpandedId(expandedId === id ? null : id);
@@ -71,7 +147,14 @@ export const Pricing: React.FC = () => {
 
             <div className="mb-8 text-center">
               <h3 className="font-serif text-h-m mb-2 text-curandera-secondary">{pkg.title}</h3>
-              <div className="text-h-l font-serif text-curandera-accent my-4">{pkg.price}</div>
+              <div className="text-h-l font-serif text-curandera-accent my-4 flex items-baseline justify-center gap-3">
+                {livePrices[pkg.slug]?.regular && (
+                  <span className="text-h-m text-curandera-dark/40 line-through">
+                    {livePrices[pkg.slug].regular}
+                  </span>
+                )}
+                <span>{livePrices[pkg.slug]?.current ?? pkg.price}</span>
+              </div>
               <p className="text-body-l text-curandera-dark/70 font-sans leading-relaxed">
                 {pkg.shortDescription}
               </p>

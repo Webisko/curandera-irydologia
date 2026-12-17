@@ -2,6 +2,7 @@ import React from 'react';
 
 export interface Package {
   id: string;
+  slug: string;
   title: string;
   price: string;
   shortDescription: string;
