@@ -37,6 +37,26 @@ Jestem bardzo zadowolona i z czystym sumieniem polecam Twoją pracę ❤️`
     name: "Jolanta Szot",
     rating: 5,
     text: `Cześć, czuję wdzięczność i cieszę się, że zdecydowałam się na analizę u Ciebie, bo pomogła mi połączyć różne "kropki". Jestem na etapie stopniowego wdrażania zmian. Właściwie za mną prawie tydzień, w którym pewne rzeczy wyeliminowałam sprawnie, inne małymi krokami. Równocześnie wprowadzam nowe. Najpierw czułam się trochę przejęta i w lekkim chaosie, ale z chwilowego przytłoczenia szybko przeszłam do działania i zaczęłam się organizować. Teraz czuję zafascynowanie na myśl o tych zmianach i o nowym. Ta analiza jest dla mnie bardzo pomocna i wspierająca. Totalnie trafiłaś w to, co u mnie i jak ze mną. Dziękuję! ❤️`
+  },
+  {
+    name: "Dorota",
+    rating: 5,
+    text: `To nie jest zwykła analiza irydologiczna. A przynajmniej nie taka, z jakimi miałam do czynienia wcześniej.
+
+To niesamowicie obszerne, przemyślane opracowanie, w którym poza samą analizą otrzymuje się konkretne wskazówki, wyjaśnienia i przede wszystkim odpowiedź na pytanie: co dalej?
+
+Ale najbardziej poruszyło mnie coś innego. Poczułam, że Olga nie chciała po prostu przygotować analizy i zakończyć swojej pracy. Poczułam, że naprawdę zależy jej na tym, żeby pomóc mi poprawić zdrowie. Że za każdą stroną tego opracowania stoi człowiek, który z ogromnym zaangażowaniem próbuje zrozumieć całość, a nie tylko pojedyncze objawy.
+
+Co ciekawe, wszystkie obszary, na które Olga zwróciła uwagę, były już wcześniej potwierdzone w moich badaniach i diagnozach medycznych, o czym wcześniej jej nie informowałam. Przez lata rozmawiałam z różnymi specjalistami, ale nigdy nie miałam poczucia, że ktoś tak dokładnie połączył mi wszystkie kropki. Wyjaśnił, co może się z czym wiązać, dlaczego i co konkretnie mogę z tą wiedzą zrobić.
+
+I chyba właśnie to jest dla mnie największą wartością tej konsultacji. Nie zostałam sama z kilkudziesięcioma stronami informacji, których nie wiem, jak wykorzystać. Dostałam coś, do czego mogę wracać, co mogę zrozumieć i krok po kroku wdrażać.
+
+Z całego serca dziękuję Ci za Twoją pracę, uważność i zaangażowanie. Widać, że wkładasz w to nie tylko ogrom wiedzy, ale też serce.
+
+Jestem naprawdę wdzięczna i polecam każdemu, kto szuka czegoś więcej niż tylko kolejnej analizy.
+
+Pozdrawiam,
+Dorota`
   }
 ];
 
@@ -93,15 +113,17 @@ export const Testimonials: React.FC = () => {
     return () => window.removeEventListener('resize', checkOverflow);
   }, [currentIndex]);
 
+  const isCurrentExpanded = !!expandedStates[currentIndex];
+
   // Autoplay effect
   useEffect(() => {
     const interval = setInterval(() => {
-      if (!isPaused) {
+      if (!isPaused && !isCurrentExpanded) {
         goNext();
       }
     }, 5000);
     return () => clearInterval(interval);
-  }, [isPaused]);
+  }, [isPaused, isCurrentExpanded]);
 
   return (
     <Section id="opinie" bg="alt">
@@ -144,6 +166,7 @@ export const Testimonials: React.FC = () => {
                         const isExpanded = !!expandedStates[index];
                         const hasOverflow = !!overflowStates[index];
                         const clampClasses = !isExpanded ? 'max-h-[14rem] md:max-h-[18rem] overflow-hidden' : '';
+                        const paragraphs = t.text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
                         return (
                           <>
@@ -151,15 +174,26 @@ export const Testimonials: React.FC = () => {
                               ref={(el) => (textRefs.current[index] = el)}
                               className={`relative ${clampClasses}`}
                             >
-                              <p className="font-sans text-body-l text-curandera-body mb-4 leading-relaxed">
-                                &ldquo;{t.text}&rdquo;
-                              </p>
+                              <div className="space-y-3 mb-4">
+                                {paragraphs.map((paragraph, pIndex) => (
+                                  <p
+                                    key={pIndex}
+                                    className="font-sans text-body-l text-curandera-body leading-relaxed whitespace-pre-line"
+                                  >
+                                    {pIndex === 0 ? '„' : ''}
+                                    {paragraph}
+                                    {pIndex === paragraphs.length - 1 ? '”' : ''}
+                                  </p>
+                                ))}
+                              </div>
                               {hasOverflow && !isExpanded && (
                                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-curandera-bg via-curandera-bg/70 to-transparent" />
                               )}
                             </div>
                             {hasOverflow && (
                               <button
+                                type="button"
+                                aria-expanded={isExpanded}
                                 onClick={() => toggleExpanded(index)}
                                 className="text-curandera-primary text-body-m font-semibold hover:text-curandera-accent transition-colors mb-4"
                               >

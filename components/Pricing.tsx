@@ -19,7 +19,7 @@ const packages: Package[] = [
     id: 'basic',
     slug: 'irydologia-pakiet-1',
     title: 'pakiet I',
-    price: '199 zł',
+    price: '299 zł',
     shortDescription: 'Podstawowa, kompleksowa analiza tęczówki oka, pozwalająca lepiej zrozumieć kondycję organizmu oraz jego indywidualne predyspozycje.',
     features: [
       'Profesjonalna analiza irydologiczna online na podstawie przesłanego zdjęcia',
@@ -36,7 +36,7 @@ const packages: Package[] = [
     id: 'extended',
     slug: 'irydologia-pakiet-2',
     title: 'pakiet II',
-    price: '299 zł',
+    price: '399 zł',
     shortDescription: 'Kompleksowa analiza irydologiczna z indywidualnymi zaleceniami i planem suplementacji dopasowanym do Twoich potrzeb.',
     features: [
       'Pełna analiza irydologiczna online jak w Pakiecie I',
